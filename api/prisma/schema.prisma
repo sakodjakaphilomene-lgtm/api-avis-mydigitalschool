@@ -1,5 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Schéma de la base de données (PostgreSQL) géré avec Prisma.
+// Après une modification : npx prisma migrate dev --name <nom>
 
 generator client {
   provider = "prisma-client-js"
@@ -10,22 +10,50 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Deux rôles : un utilisateur dépose des avis, un administrateur les valide.
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id          Int                  @id @default(autoincrement())
+  name        String               @default("")
+  email       String               @unique
+  password    String
+  role        Role                 @default(USER)
+  createdAt   DateTime             @default(now())
+  reviews     Review[]
+  resetTokens PasswordResetToken[]
+}
+
 model Review {
   id          Int      @id @default(autoincrement())
   name        String
-  date        DateTime
+  formation   String?
+  date        DateTime @default(now())
   rating      Int
   description String
 
+  // Un avis n'est visible par le public qu'après validation par un administrateur.
   approved    Boolean  @default(false)
+
+  // Auteur de l'avis (vide pour les anciens avis créés avant les comptes).
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
+// Jeton de réinitialisation du mot de passe envoyé par e-mail.
+// On ne stocke que son empreinte (hash) : même avec la base, on ne peut pas l'utiliser.
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 }

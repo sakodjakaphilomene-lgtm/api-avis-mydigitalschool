@@ -1,27 +1,37 @@
 {
-  "name": "api",
-  "version": "1.0.0",
-  "description": "",
+  "name": "api-avis-mydigitalschool",
+  "version": "2.0.0",
+  "description": "API REST des avis MyDigitalSchool",
   "license": "ISC",
-  "author": "",
+  "author": "DJAKA",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "build": "prisma generate",
-    "postinstall": "prisma generate"
+    "dev": "node --watch index.js",
+    "build": "prisma generate && node scripts/migrate.js",
+    "vercel-build": "prisma generate && node scripts/migrate.js",
+    "postinstall": "prisma generate",
+    "seed": "node prisma/seed.js",
+    "test": "jest --runInBand"
   },
   "dependencies": {
-    "@headlessui/react": "^2.2.10",
-    "@heroicons/react": "^2.2.0",
     "@prisma/client": "^5.22.0",
     "argon2": "^0.44.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
     "nodemailer": "^9.0.1"
   },
   "devDependencies": {
-    "prisma": "^5.22.0"
+    "jest": "^30.5.2",
+    "prisma": "^5.22.0",
+    "supertest": "^7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node"
   }
 }
