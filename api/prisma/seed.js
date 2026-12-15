@@ -3,7 +3,7 @@
 // Avec --comptes-seulement (utilisé au déploiement), seuls les comptes sont créés :
 // les avis d'exemple ne servent qu'en local, pour ne pas publier de faux avis sur le site en ligne.
 const prisma = require('../lib/prisma')
-const { hashPassword } = require('../lib/argon2')
+const { hashPassword, verifyPassword } = require('../lib/argon2')
 require('../lib/config')
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@avis-mds.fr'
@@ -19,12 +19,16 @@ const reviews = [
   { name: 'Sarah', formation: 'Mastère Data & IA', rating: 5, description: 'Des intervenants qui viennent du métier et des cas réels. On se sent vraiment préparé.' },
 ]
 
-const upsertUser = async (email, name, password, role) =>
-  prisma.user.upsert({
-    where: { email },
-    update: { role },
-    create: { email, name, role, password: await hashPassword(password) },
-  })
+// Crée le compte, ou remet le bon rôle et le mot de passe prévu s'il a changé dans la configuration.
+const upsertUser = async (email, name, password, role) => {
+  const existing = await prisma.user.findUnique({ where: { email } })
+  if (!existing) {
+    return prisma.user.create({ data: { email, name, role, password: await hashPassword(password) } })
+  }
+  const data = { role }
+  if (!(await verifyPassword(password, existing.password))) data.password = await hashPassword(password)
+  return prisma.user.update({ where: { email }, data })
+}
 
 const main = async () => {
   await upsertUser(ADMIN_EMAIL, 'Administration', ADMIN_PASSWORD, 'ADMIN')
