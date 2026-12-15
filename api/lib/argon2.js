@@ -1,26 +1,8 @@
-const argon2 = require('argon2') 
+const argon2 = require('argon2')
 
-const hashPassword = async (password) => {
-  try {
-    const hash = await argon2.hash(password)    
-    return hash 
-  } catch (err) {
-    console.error('Error hashing password:', err) 
-    throw err 
-  } 
-} 
+// Les mots de passe ne sont jamais stockés en clair : on garde une empreinte Argon2.
+const hashPassword = (password) => argon2.hash(password)
 
-const verifyPassword = async (password, hash) => {
-  try {
-    const isValid = await argon2.verify(hash, password)     
-    return isValid 
-  } catch (err) {
-    console.error('Error verifying password:', err) 
-    throw err 
-  } 
-} 
+const verifyPassword = (password, hash) => argon2.verify(hash, password)
 
-module.exports = {
-  hashPassword,
-  verifyPassword
-} 
+module.exports = { hashPassword, verifyPassword }
