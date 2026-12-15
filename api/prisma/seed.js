@@ -1,5 +1,7 @@
 // Données de démonstration : un compte administrateur, un compte étudiant et quelques avis.
 // Lancement : npm run seed  (les mots de passe viennent de ADMIN_PASSWORD et DEMO_PASSWORD)
+// Avec --comptes-seulement (utilisé au déploiement), seuls les comptes sont créés :
+// les avis d'exemple ne servent qu'en local, pour ne pas publier de faux avis sur le site en ligne.
 const prisma = require('../lib/prisma')
 const { hashPassword } = require('../lib/argon2')
 require('../lib/config')
@@ -28,7 +30,8 @@ const main = async () => {
   await upsertUser(ADMIN_EMAIL, 'Administration', ADMIN_PASSWORD, 'ADMIN')
   const student = await upsertUser(DEMO_EMAIL, 'Étudiant démo', DEMO_PASSWORD, 'USER')
 
-  if ((await prisma.review.count()) === 0) {
+  const accountsOnly = process.argv.includes('--comptes-seulement')
+  if (!accountsOnly && (await prisma.review.count()) === 0) {
     for (const [i, review] of reviews.entries()) {
       await prisma.review.create({
         data: { ...review, approved: true, date: new Date(Date.now() - i * 86400000 * 6) },

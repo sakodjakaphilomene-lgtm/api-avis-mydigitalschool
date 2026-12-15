@@ -1,5 +1,5 @@
 // Applique les migrations Prisma pendant le déploiement,
-// puis crée le compte administrateur et les avis de démonstration s'ils n'existent pas encore.
+// puis crée le compte administrateur et le compte de démonstration s'ils n'existent pas encore.
 // Neon fournit une adresse "poolée" (DATABASE_URL) et une adresse directe : les migrations
 // doivent passer par l'adresse directe quand elle existe.
 const { execSync } = require('child_process')
@@ -11,4 +11,4 @@ if (!url) {
 }
 
 execSync('npx prisma migrate deploy', { stdio: 'inherit', env: { ...process.env, DATABASE_URL: url } })
-execSync('node prisma/seed.js', { stdio: 'inherit' })
+execSync('node prisma/seed.js --comptes-seulement', { stdio: 'inherit' })
