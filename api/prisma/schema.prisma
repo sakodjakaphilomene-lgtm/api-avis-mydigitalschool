@@ -25,6 +25,7 @@ model User {
   createdAt   DateTime             @default(now())
   reviews     Review[]
   resetTokens PasswordResetToken[]
+  adminRequests AdminRequest[] @relation("demandeur")
 }
 
 model Review {
@@ -56,4 +57,26 @@ model PasswordResetToken {
   expiresAt DateTime
   usedAt    DateTime?
   createdAt DateTime  @default(now())
+}
+
+// Demande d'accès administrateur : un membre de l'équipe de l'école crée d'abord un compte normal,
+// puis fait une demande. Seul un administrateur existant peut l'accepter (contre l'usurpation d'identité).
+enum RequestStatus {
+  EN_ATTENTE
+  ACCEPTEE
+  REFUSEE
+}
+
+model AdminRequest {
+  id          Int           @id @default(autoincrement())
+  userId      Int
+  user        User          @relation("demandeur", fields: [userId], references: [id], onDelete: Cascade)
+  fonction    String
+  motif       String
+  status      RequestStatus @default(EN_ATTENTE)
+  decidedById Int?
+  decidedAt   DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([status])
 }

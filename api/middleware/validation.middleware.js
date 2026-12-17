@@ -74,7 +74,16 @@ const validateReview = (partial) => (req, res, next) => {
   next()
 }
 
+const validateAdminRequest = (req, res, next) => {
+  const { fonction, motif } = req.body || {}
+  if (!isText(fonction) || fonction.trim().length > 80) return bad(res, 'Indiquez votre fonction à l\'école (80 caractères maximum).')
+  if (!isText(motif) || motif.trim().length < 10) return bad(res, 'Expliquez en quelques mots pourquoi vous avez besoin de cet accès (10 caractères minimum).')
+  if (motif.length > 500) return bad(res, 'Le message est trop long (500 caractères maximum).')
+  next()
+}
+
 module.exports = {
+  validateAdminRequest,
   validateId,
   validateRegister,
   validateLogin,

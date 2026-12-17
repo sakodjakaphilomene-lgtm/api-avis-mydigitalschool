@@ -15,6 +15,10 @@
     {
       "name": "Modération",
       "description": "Réservé aux administrateurs"
+    },
+    {
+      "name": "Accès administrateur",
+      "description": "Demandes d'accès pour l'équipe de l'école, validées par un administrateur existant."
     }
   ],
   "components": {
@@ -899,6 +903,184 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/demandes-admin": {
+      "post": {
+        "tags": [
+          "Accès administrateur"
+        ],
+        "summary": "Demander l'accès administrateur (compte connecté)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "fonction",
+                  "motif"
+                ],
+                "properties": {
+                  "fonction": {
+                    "type": "string",
+                    "example": "Responsable pédagogique"
+                  },
+                  "motif": {
+                    "type": "string",
+                    "example": "Je dois valider les avis des étudiants."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Demande en attente"
+          },
+          "400": {
+            "description": "Champs invalides ou déjà administrateur"
+          },
+          "401": {
+            "description": "Non connecté"
+          },
+          "409": {
+            "description": "Une demande est déjà en attente"
+          }
+        }
+      }
+    },
+    "/demandes-admin/moi": {
+      "get": {
+        "tags": [
+          "Accès administrateur"
+        ],
+        "summary": "Ma dernière demande",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La demande, ou null"
+          }
+        }
+      }
+    },
+    "/admin/demandes": {
+      "get": {
+        "tags": [
+          "Accès administrateur"
+        ],
+        "summary": "Liste des demandes (administrateurs)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "statut",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "attente",
+                "acceptee",
+                "refusee"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste"
+          },
+          "403": {
+            "description": "Réservé aux administrateurs"
+          }
+        }
+      }
+    },
+    "/admin/demandes/{id}/accepter": {
+      "put": {
+        "tags": [
+          "Accès administrateur"
+        ],
+        "summary": "Accepter : le compte devient administrateur",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "Réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "409": {
+            "description": "Déjà traitée"
+          }
+        }
+      }
+    },
+    "/admin/demandes/{id}/refuser": {
+      "put": {
+        "tags": [
+          "Accès administrateur"
+        ],
+        "summary": "Refuser la demande",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "Réservé aux administrateurs"
+          },
+          "404": {
+            "description": "Introuvable"
+          },
+          "409": {
+            "description": "Déjà traitée"
           }
         }
       }

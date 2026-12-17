@@ -2,6 +2,7 @@ const express = require('express')
 const { rateLimit } = require('express-rate-limit')
 const auth = require('../controllers/auth.controller')
 const avis = require('../controllers/avis.controller')
+const demandes = require('../controllers/demandes.controller')
 const { requireAuth, requireAdmin } = require('../middleware/auth.middleware')
 const v = require('../middleware/validation.middleware')
 const config = require('../lib/config')
@@ -48,5 +49,12 @@ router.delete('/avis/:id', requireAuth, v.validateId, avis.remove)
 router.get('/admin/avis', requireAuth, requireAdmin, avis.listAll)
 router.put('/admin/avis/:id/valider', requireAuth, requireAdmin, v.validateId, avis.approve)
 router.put('/admin/avis/:id/refuser', requireAuth, requireAdmin, v.validateId, avis.unapprove)
+
+// Demandes d'accès administrateur
+router.post('/demandes-admin', requireAuth, v.validateAdminRequest, demandes.create)
+router.get('/demandes-admin/moi', requireAuth, demandes.mine)
+router.get('/admin/demandes', requireAuth, requireAdmin, demandes.listAll)
+router.put('/admin/demandes/:id/accepter', requireAuth, requireAdmin, v.validateId, demandes.accept)
+router.put('/admin/demandes/:id/refuser', requireAuth, requireAdmin, v.validateId, demandes.refuse)
 
 module.exports = router

@@ -1,4 +1,5 @@
 const { verifyToken } = require('../lib/jwt')
+const prisma = require('../lib/prisma')
 
 // Lit le jeton envoyé dans l'en-tête "Authorization: Bearer <jeton>".
 const readUser = (req) => {
@@ -24,10 +25,13 @@ const requireAuth = (req, res, next) => {
 }
 
 // Route réservée aux administrateurs (à placer après requireAuth).
-const requireAdmin = (req, res, next) => {
-  if (req.user?.role !== 'ADMIN') {
+// Le rôle est relu dans la base : on ne se fie pas seulement au jeton.
+const requireAdmin = async (req, res, next) => {
+  const user = req.user && (await prisma.user.findUnique({ where: { id: req.user.id }, select: { role: true } }))
+  if (user?.role !== 'ADMIN') {
     return res.status(403).json({ error: 'Accès réservé aux administrateurs.' })
   }
+  req.user.role = 'ADMIN'
   next()
 }
 
